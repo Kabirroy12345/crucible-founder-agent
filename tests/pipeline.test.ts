@@ -255,9 +255,10 @@ describe('Human-Gated 4-Stage Agent Pipeline (End-to-End)', () => {
       // Decision Audit Trail captures both Checkpoint 1 & Checkpoint 2
       expect(s3.finalBrief!.decisionAuditTrail.some((d) => d.gate === 'CHECKPOINT_1')).toBe(true);
       expect(s3.finalBrief!.decisionAuditTrail.some((d) => d.gate === 'CHECKPOINT_2')).toBe(true);
-      // Markdown export includes Equal Access & Time-Saved Receipt
+      // Markdown export includes Equal Access & Time-Saved Receipt and keeps tables unbroken
       expect(s3.finalBrief!.markdownExport).toContain('€0.00');
       expect(s3.finalBrief!.markdownExport).toContain('Human Judgment Decision Audit Trail');
+      expect(s3.finalBrief!.markdownExport).toContain('Cache Hits:');
       expect(s3.finalBrief!.timeSavedReport.percentTimeSaved).toBeGreaterThan(80);
     } finally {
       mockFetch.mockRestore();

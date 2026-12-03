@@ -1,155 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Inter, Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f8fafc"/>
-      <stop offset="100%" stop-color="#eef2ff"/>
-    </linearGradient>
-    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#312e81"/>
-      <stop offset="100%" stop-color="#4f46e5"/>
-    </linearGradient>
-    <linearGradient id="gateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fffbeb"/>
-      <stop offset="100%" stop-color="#fef3c7"/>
-    </linearGradient>
     <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#161513" flood-opacity="0.06"/>
     </filter>
-    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+    <marker id="arrowForest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#143a31"/>
     </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    <marker id="arrowOchre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b8560b"/>
     </marker>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    <marker id="arrowPine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#166534"/>
     </marker>
   </defs>
 
-  <!-- Canvas -->
-  <rect width="1200" height="800" fill="url(#bgGrad)"/>
+  <!-- Warm Archival Paper Canvas -->
+  <rect width="1200" height="800" fill="#f5f3ee"/>
 
-  <!-- Header Banner -->
-  <rect x="36" y="28" width="1128" height="86" rx="16" fill="#0f172a" filter="url(#shadow)"/>
-  <text x="64" y="66" fill="#ffffff" font-size="26" font-weight="800">Crucible — Human-Gated Agent Architecture</text>
-  <text x="64" y="94" fill="#94a3b8" font-size="14" font-weight="500">HETIC 2026 AI Agents for Founders Challenge · Equal Access Free-Tier / Open-Weight Runtime (€0.00)</text>
-  <rect x="910" y="48" width="230" height="44" rx="22" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="1025" y="75" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">€0.00 Runtime · 99% DOM Pruned</text>
+  <!-- Editorial Header Bar -->
+  <rect x="36" y="28" width="1128" height="86" rx="12" fill="#161513" filter="url(#shadow)"/>
+  <text x="64" y="66" fill="#faf8f4" font-size="25" font-weight="800">Crucible — Human-Gated Agent Architecture</text>
+  <text x="64" y="94" fill="#a8a29e" font-size="13.5" font-weight="500">HETIC 2026 AI Agents for Founders Challenge · Equal Access Free-Tier &amp; Open-Weight Runtime (€0.00)</text>
+  <rect x="896" y="49" width="244" height="42" rx="6" fill="#143a31" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="1018" y="75" text-anchor="middle" fill="#eef5f2" font-size="13.5" font-weight="700">€0.00 Runtime · 99.5% DOM Pruned</text>
 
-  <!-- Row 1: Stage 1 (Agent) -> Checkpoint 1 (Human Gate) -> Stage 3 (Red-Team Agent) -->
-  <!-- Stage 1 Box -->
-  <rect x="36" y="148" width="335" height="230" rx="16" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="36" y="148" width="335" height="42" rx="16" fill="url(#brandGrad)"/>
-  <rect x="36" y="172" width="335" height="18" fill="url(#brandGrad)"/>
-  <text x="56" y="175" fill="#ffffff" font-size="14" font-weight="700">STAGE 1 · LIVE EVIDENCE HARVESTER</text>
-  <text x="56" y="216" fill="#0f172a" font-size="13" font-weight="700">1. SSRF-Safe Fetcher + 15m TTL Cache</text>
-  <text x="56" y="236" fill="#475569" font-size="12">Blocks private IPs · caches repeat URLs</text>
-  <text x="56" y="264" fill="#0f172a" font-size="13" font-weight="700">2. Deterministic DOM Pruning (Cheerio)</text>
-  <text x="56" y="284" fill="#475569" font-size="12">Strips scripts/CSS/nav → 90–99.5% smaller</text>
-  <text x="56" y="312" fill="#0f172a" font-size="13" font-weight="700">3. LLM Call #1 + Zod Schema Repair</text>
-  <text x="56" y="332" fill="#475569" font-size="12">Extracts verbatim quotes, pricing &amp; confidence</text>
-  <rect x="56" y="346" width="295" height="22" rx="6" fill="#eef2ff"/>
-  <text x="66" y="361" fill="#3730a3" font-size="11" font-weight="600">Honest fallback: Blocked sites flagged LOW confidence</text>
+  <!-- Stage 1 -->
+  <rect x="36" y="146" width="335" height="232" rx="12" fill="#ffffff" stroke="#e4dfd5" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="36" y="146" width="335" height="40" rx="12" fill="#143a31"/>
+  <rect x="36" y="170" width="335" height="16" fill="#143a31"/>
+  <text x="56" y="171" fill="#faf8f4" font-size="13" font-weight="700">STAGE 01 · LIVE EVIDENCE HARVESTER</text>
+  <text x="56" y="214" fill="#161513" font-size="13" font-weight="700">1. SSRF-Safe Fetcher + 15m TTL Cache</text>
+  <text x="56" y="234" fill="#57534e" font-size="12">Blocks private IPs · caches repeat URLs</text>
+  <text x="56" y="262" fill="#161513" font-size="13" font-weight="700">2. Deterministic DOM Pruning (Cheerio)</text>
+  <text x="56" y="282" fill="#57534e" font-size="12">Strips scripts/CSS/nav → 90–99.5% smaller</text>
+  <text x="56" y="310" fill="#161513" font-size="13" font-weight="700">3. LLM Call #1 + Zod Schema Repair</text>
+  <text x="56" y="330" fill="#57534e" font-size="12">Extracts verbatim quotes, pricing &amp; confidence</text>
+  <rect x="56" y="346" width="295" height="22" rx="4" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="66" y="361" fill="#143a31" font-size="11" font-weight="600">Honest fallback: Blocked sites flagged LOW confidence</text>
 
   <!-- Arrow 1 -> Gate 1 -->
-  <line x1="371" y1="263" x2="424" y2="263" stroke="#4338ca" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <line x1="371" y1="262" x2="424" y2="262" stroke="#143a31" stroke-width="2.5" marker-end="url(#arrowForest)"/>
 
-  <!-- Human Gate 1 Box -->
-  <rect x="432" y="148" width="335" height="230" rx="16" fill="url(#gateGrad)" stroke="#f59e0b" stroke-width="2.5" filter="url(#shadow)"/>
-  <rect x="432" y="148" width="335" height="42" rx="16" fill="#d97706"/>
-  <rect x="432" y="172" width="335" height="18" fill="#d97706"/>
-  <text x="452" y="175" fill="#ffffff" font-size="14" font-weight="700">HUMAN CHECKPOINT #1 · PAUSED</text>
-  <text x="452" y="216" fill="#78350f" font-size="13" font-weight="700">• Verbatim Evidence Audit</text>
-  <text x="452" y="236" fill="#92400e" font-size="12">Verify, inline-edit, or reject noisy scrapes</text>
-  <text x="452" y="264" fill="#78350f" font-size="13" font-weight="700">• Forced Strategic Trade-Offs</text>
-  <text x="452" y="284" fill="#92400e" font-size="12">Founder MUST declare what to sacrifice</text>
-  <text x="452" y="312" fill="#78350f" font-size="13" font-weight="700">• Pre-Gate Confidence Baseline (1–5)</text>
-  <text x="452" y="332" fill="#92400e" font-size="12">Enforced server-side before Stage 2 unlocks</text>
-  <rect x="452" y="346" width="295" height="22" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
-  <text x="462" y="361" fill="#78350f" font-size="11" font-weight="700">RULE: Rejected competitors never enter strategy</text>
+  <!-- Human Gate 1 -->
+  <rect x="432" y="146" width="335" height="232" rx="12" fill="#fdf7ec" stroke="#e5c48c" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="432" y="146" width="335" height="40" rx="12" fill="#b8560b"/>
+  <rect x="432" y="170" width="335" height="16" fill="#b8560b"/>
+  <text x="452" y="171" fill="#ffffff" font-size="13" font-weight="700">HUMAN CHECKPOINT 01 · PAUSED</text>
+  <text x="452" y="214" fill="#3d1d04" font-size="13" font-weight="700">• Verbatim Evidence Audit</text>
+  <text x="452" y="234" fill="#7c3b0a" font-size="12">Verify, inline-edit, or reject noisy scrapes</text>
+  <text x="452" y="262" fill="#3d1d04" font-size="13" font-weight="700">• Forced Strategic Trade-Offs</text>
+  <text x="452" y="282" fill="#7c3b0a" font-size="12">Founder MUST declare what to sacrifice</text>
+  <text x="452" y="310" fill="#3d1d04" font-size="13" font-weight="700">• Pre-Gate Confidence Baseline (1–5)</text>
+  <text x="452" y="330" fill="#7c3b0a" font-size="12">Enforced server-side before Stage 2 unlocks</text>
+  <rect x="452" y="346" width="295" height="22" rx="4" fill="#f7ebd2" stroke="#e5c48c"/>
+  <text x="462" y="361" fill="#7c3b0a" font-size="11" font-weight="700">RULE: Rejected competitors never enter strategy</text>
 
   <!-- Arrow Gate 1 -> Stage 2 -->
-  <line x1="767" y1="263" x2="820" y2="263" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)"/>
+  <line x1="767" y1="262" x2="820" y2="262" stroke="#b8560b" stroke-width="2.5" marker-end="url(#arrowOchre)"/>
 
-  <!-- Stage 2 Red-Team Box -->
-  <rect x="828" y="148" width="336" height="230" rx="16" fill="#ffffff" stroke="#fecdd3" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="828" y="148" width="336" height="42" rx="16" fill="#be123c"/>
-  <rect x="828" y="172" width="336" height="18" fill="#be123c"/>
-  <text x="848" y="175" fill="#ffffff" font-size="14" font-weight="700">STAGE 2 · ADVERSARIAL RED-TEAM</text>
-  <text x="848" y="216" fill="#0f172a" font-size="13" font-weight="700">1. Anti-Sycophancy Prompt Contract</text>
-  <text x="848" y="236" fill="#475569" font-size="12">Forbids generic praise; attacks blind spots</text>
-  <text x="848" y="264" fill="#0f172a" font-size="13" font-weight="700">2. LLM Call #2: Objections &amp; Tests</text>
-  <text x="848" y="284" fill="#475569" font-size="12">3 evidence-grounded objections + 48h tests</text>
-  <text x="848" y="312" fill="#0f172a" font-size="13" font-weight="700">3. Competing Positioning Wedges</text>
-  <text x="848" y="332" fill="#475569" font-size="12">Option A vs Option B — NEVER picks a winner</text>
-  <rect x="848" y="346" width="296" height="22" rx="6" fill="#fff1f2"/>
-  <text x="858" y="361" fill="#be123c" font-size="11" font-weight="600">Built to earn Critical Thinking by Design</text>
+  <!-- Stage 2 Red-Team -->
+  <rect x="828" y="146" width="336" height="232" rx="12" fill="#ffffff" stroke="#ecc1cb" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="828" y="146" width="336" height="40" rx="12" fill="#8f1d38"/>
+  <rect x="828" y="170" width="336" height="16" fill="#8f1d38"/>
+  <text x="848" y="171" fill="#ffffff" font-size="13" font-weight="700">STAGE 02 · ADVERSARIAL RED-TEAM</text>
+  <text x="848" y="214" fill="#161513" font-size="13" font-weight="700">1. Anti-Sycophancy Prompt Contract</text>
+  <text x="848" y="234" fill="#57534e" font-size="12">Forbids generic praise; attacks blind spots</text>
+  <text x="848" y="262" fill="#161513" font-size="13" font-weight="700">2. LLM Call #2: Objections &amp; Tests</text>
+  <text x="848" y="282" fill="#57534e" font-size="12">3 evidence-grounded objections + 48h tests</text>
+  <text x="848" y="310" fill="#161513" font-size="13" font-weight="700">3. Competing Positioning Wedges</text>
+  <text x="848" y="330" fill="#57534e" font-size="12">Option A vs Option B — NEVER picks a winner</text>
+  <rect x="848" y="346" width="296" height="22" rx="4" fill="#fcf2f4" stroke="#ecc1cb"/>
+  <text x="858" y="361" fill="#8f1d38" font-size="11" font-weight="600">Built for Critical Thinking by Design</text>
 
   <!-- Connector down from Stage 2 to Checkpoint 2 -->
-  <path d="M 996 378 L 996 410 L 600 410 L 600 434" fill="none" stroke="#be123c" stroke-width="3" marker-end="url(#arrowAmber)"/>
+  <path d="M 996 378 L 996 410 L 600 410 L 600 434" fill="none" stroke="#8f1d38" stroke-width="2.5" marker-end="url(#arrowOchre)"/>
 
-  <!-- Row 2: Output Brief (Left) <- Stage 3 Compiler (Center-Left) <- Human Gate 2 (Center-Right) -->
-  <!-- Human Gate 2 Box -->
-  <rect x="432" y="442" width="335" height="214" rx="16" fill="url(#gateGrad)" stroke="#f59e0b" stroke-width="2.5" filter="url(#shadow)"/>
-  <rect x="432" y="442" width="335" height="42" rx="16" fill="#d97706"/>
-  <rect x="432" y="466" width="335" height="18" fill="#d97706"/>
-  <text x="452" y="469" fill="#ffffff" font-size="14" font-weight="700">HUMAN CHECKPOINT #2 · SIGN-OFF</text>
-  <text x="452" y="510" fill="#78350f" font-size="13" font-weight="700">• Substantive Rebuttal Required</text>
-  <text x="452" y="530" fill="#92400e" font-size="12">Defend, Pivot, or Flag Open Risk (≥10 chars)</text>
-  <text x="452" y="558" fill="#78350f" font-size="13" font-weight="700">• Wedge Selection + Written Rationale</text>
-  <text x="452" y="578" fill="#92400e" font-size="12">Choose Option A, Option B, or Custom Override</text>
-  <text x="452" y="606" fill="#78350f" font-size="13" font-weight="700">• Post-Gate Confidence Calibration</text>
-  <text x="452" y="626" fill="#92400e" font-size="12">Logs epistemic shift (Pre → Post) to audit trail</text>
+  <!-- Human Gate 2 -->
+  <rect x="432" y="442" width="335" height="214" rx="12" fill="#fdf7ec" stroke="#e5c48c" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="432" y="442" width="335" height="40" rx="12" fill="#b8560b"/>
+  <rect x="432" y="466" width="335" height="16" fill="#b8560b"/>
+  <text x="452" y="467" fill="#ffffff" font-size="13" font-weight="700">HUMAN CHECKPOINT 02 · SIGN-OFF</text>
+  <text x="452" y="508" fill="#3d1d04" font-size="13" font-weight="700">• Substantive Rebuttal Required</text>
+  <text x="452" y="528" fill="#7c3b0a" font-size="12">Defend, Pivot, or Flag Open Risk (≥10 chars)</text>
+  <text x="452" y="556" fill="#3d1d04" font-size="13" font-weight="700">• Wedge Selection + Written Rationale</text>
+  <text x="452" y="576" fill="#7c3b0a" font-size="12">Choose Option A, Option B, or Custom Override</text>
+  <text x="452" y="604" fill="#3d1d04" font-size="13" font-weight="700">• Post-Gate Confidence Calibration</text>
+  <text x="452" y="624" fill="#7c3b0a" font-size="12">Logs epistemic shift (Pre → Post) to audit trail</text>
 
-  <!-- Arrow Gate 2 -> Final Brief -->
-  <line x1="432" y1="549" x2="380" y2="549" stroke="#047857" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <!-- Arrow Gate 2 -> Stage 3 -->
+  <line x1="432" y1="549" x2="380" y2="549" stroke="#166534" stroke-width="2.5" marker-end="url(#arrowPine)"/>
 
-  <!-- Stage 3 + Deliverables Box -->
-  <rect x="36" y="442" width="335" height="214" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="36" y="442" width="335" height="42" rx="16" fill="#047857"/>
-  <rect x="36" y="466" width="335" height="18" fill="#047857"/>
-  <text x="56" y="469" fill="#ffffff" font-size="14" font-weight="700">STAGE 3 · BRIEF &amp; AUDIT COMPILER</text>
-  <text x="56" y="510" fill="#064e3b" font-size="13" font-weight="700">• LLM Call #3: Executive Positioning Brief</text>
-  <text x="56" y="530" fill="#047857" font-size="12">Verified battlecard + 48h Mom-Test script</text>
-  <text x="56" y="558" fill="#064e3b" font-size="13" font-weight="700">• Immutable Decision Audit Trail</text>
-  <text x="56" y="578" fill="#047857" font-size="12">Agent proposed vs. Human edited/decided</text>
-  <text x="56" y="606" fill="#064e3b" font-size="13" font-weight="700">• Time-Saved Receipt + Exports</text>
-  <text x="56" y="626" fill="#047857" font-size="12">Markdown (.md), JSON, &amp; Print-ready PDF</text>
+  <!-- Stage 3 Compiler -->
+  <rect x="36" y="442" width="335" height="214" rx="12" fill="#eff8f2" stroke="#b6dec3" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="36" y="442" width="335" height="40" rx="12" fill="#166534"/>
+  <rect x="36" y="466" width="335" height="16" fill="#166534"/>
+  <text x="56" y="467" fill="#ffffff" font-size="13" font-weight="700">STAGE 03 · DOSSIER &amp; AUDIT COMPILER</text>
+  <text x="56" y="508" fill="#14532d" font-size="13" font-weight="700">• LLM Call #3: Executive Positioning Brief</text>
+  <text x="56" y="528" fill="#166534" font-size="12">Verified battlecard + 48h Mom-Test script</text>
+  <text x="56" y="556" fill="#14532d" font-size="13" font-weight="700">• Immutable Decision Audit Trail</text>
+  <text x="56" y="576" fill="#166534" font-size="12">Agent proposed vs. Human edited/decided</text>
+  <text x="56" y="604" fill="#14532d" font-size="13" font-weight="700">• Time-Saved Receipt + Exports</text>
+  <text x="56" y="624" fill="#166534" font-size="12">Markdown (.md), JSON, &amp; Print-ready PDF</text>
 
-  <!-- Observability & Telemetry Box (Bottom Right) -->
-  <rect x="828" y="442" width="336" height="214" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="828" y="442" width="336" height="42" rx="16" fill="#1e293b"/>
-  <rect x="828" y="466" width="336" height="18" fill="#1e293b"/>
-  <text x="848" y="469" fill="#ffffff" font-size="14" font-weight="700">OBSERVABILITY &amp; RELIABILITY</text>
-  <text x="848" y="510" fill="#0f172a" font-size="13" font-weight="700">• Live Reasoning Trace Drawer</text>
-  <text x="848" y="530" fill="#475569" font-size="12">Every HTTP fetch, pruning %, latency &amp; token</text>
-  <text x="848" y="558" fill="#0f172a" font-size="13" font-weight="700">• Zod Validation + Self-Healing Retry</text>
-  <text x="848" y="578" fill="#475569" font-size="12">Auto-repairs malformed free-model JSON</text>
-  <text x="848" y="606" fill="#0f172a" font-size="13" font-weight="700">• Zero-Persistence Key Security</text>
-  <text x="848" y="626" fill="#475569" font-size="12">Keys stay in memory only; never saved/logged</text>
+  <!-- Observability & Reliability -->
+  <rect x="828" y="442" width="336" height="214" rx="12" fill="#ffffff" stroke="#cfc8ba" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="828" y="442" width="336" height="40" rx="12" fill="#292524"/>
+  <rect x="828" y="466" width="336" height="16" fill="#292524"/>
+  <text x="848" y="467" fill="#faf8f4" font-size="13" font-weight="700">OBSERVABILITY &amp; RELIABILITY</text>
+  <text x="848" y="508" fill="#161513" font-size="13" font-weight="700">• Live Reasoning Trace Drawer</text>
+  <text x="848" y="528" fill="#57534e" font-size="12">Every HTTP fetch, pruning %, cache &amp; token</text>
+  <text x="848" y="556" fill="#161513" font-size="13" font-weight="700">• Zod Validation + Self-Healing Retry</text>
+  <text x="848" y="576" fill="#57534e" font-size="12">Auto-repairs malformed free-model JSON</text>
+  <text x="848" y="604" fill="#161513" font-size="13" font-weight="700">• Zero-Persistence Key Security</text>
+  <text x="848" y="624" fill="#57534e" font-size="12">Keys stay in memory only; never saved/logged</text>
 
   <!-- Bottom Equal Access Multi-Provider Adapter Layer -->
-  <rect x="36" y="684" width="1128" height="88" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
-  <text x="60" y="712" fill="#0f172a" font-size="13" font-weight="800">EQUAL ACCESS AI MULTI-PROVIDER ADAPTER — FULL HETIC 2026 FREE AI STACK (€0.00)</text>
+  <rect x="36" y="684" width="1128" height="88" rx="12" fill="#ffffff" stroke="#cfc8ba" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="58" y="712" fill="#161513" font-size="12.5" font-weight="800" letter-spacing="0.4">EQUAL ACCESS AI MULTI-PROVIDER ADAPTER — FULL HETIC 2026 FREE AI STACK (€0.00)</text>
 
-  <rect x="56" y="724" width="148" height="34" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
-  <text x="130" y="746" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">Zero-Key Sandbox</text>
+  <rect x="56" y="724" width="148" height="34" rx="6" fill="#eff8f2" stroke="#b6dec3"/>
+  <text x="130" y="746" text-anchor="middle" fill="#166534" font-size="11.5" font-weight="700">Zero-Key Sandbox</text>
 
-  <rect x="212" y="724" width="148" height="34" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
-  <text x="286" y="746" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700">Google AI Studio</text>
+  <rect x="212" y="724" width="148" height="34" rx="6" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="286" y="746" text-anchor="middle" fill="#143a31" font-size="11.5" font-weight="700">Google AI Studio</text>
 
-  <rect x="368" y="724" width="148" height="34" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
-  <text x="442" y="746" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700">Groq Llama 3.3</text>
+  <rect x="368" y="724" width="148" height="34" rx="6" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="442" y="746" text-anchor="middle" fill="#143a31" font-size="11.5" font-weight="700">Groq Llama 3.3</text>
 
-  <rect x="524" y="724" width="148" height="34" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
-  <text x="598" y="746" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700">Mistral AI (Free)</text>
+  <rect x="524" y="724" width="148" height="34" rx="6" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="598" y="746" text-anchor="middle" fill="#143a31" font-size="11.5" font-weight="700">Mistral AI (Free)</text>
 
-  <rect x="680" y="724" width="148" height="34" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
-  <text x="754" y="746" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700">Hugging Face API</text>
+  <rect x="680" y="724" width="148" height="34" rx="6" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="754" y="746" text-anchor="middle" fill="#143a31" font-size="11.5" font-weight="700">Hugging Face API</text>
 
-  <rect x="836" y="724" width="148" height="34" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
-  <text x="910" y="746" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700">OpenRouter :free</text>
+  <rect x="836" y="724" width="148" height="34" rx="6" fill="#eef5f2" stroke="#bfd6cc"/>
+  <text x="910" y="746" text-anchor="middle" fill="#143a31" font-size="11.5" font-weight="700">OpenRouter :free</text>
 
-  <rect x="992" y="724" width="152" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="1068" y="746" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Ollama (Local)</text>
+  <rect x="992" y="724" width="152" height="34" rx="6" fill="#f5f3ee" stroke="#cfc8ba"/>
+  <text x="1068" y="746" text-anchor="middle" fill="#161513" font-size="11.5" font-weight="700">Ollama (Local)</text>
 </svg>

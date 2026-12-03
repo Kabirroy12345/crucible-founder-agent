@@ -41,7 +41,20 @@ const HarvestLLMWrapperSchema = z.object({
   competitors: z.array(CompetitorEvidenceSchema).min(1),
 });
 
+const MAX_SESSIONS = 200;
 const sessions = new Map<string, AgentSession>();
+
+function saveSession(session: AgentSession): void {
+  if (!sessions.has(session.id) && sessions.size >= MAX_SESSIONS) {
+    const oldestKey = sessions.keys().next().value;
+    if (oldestKey) sessions.delete(oldestKey);
+  }
+  sessions.set(session.id, session);
+}
+
+function mdCell(text: string): string {
+  return text.replace(/\r?\n+/g, ' ').replace(/\|/g, '/').trim();
+}
 
 function makeTrace(
   stage: TraceEvent['stage'],
@@ -212,7 +225,7 @@ export async function startHarvestStage(
     traces,
   };
 
-  sessions.set(sessionId, session);
+  saveSession(session);
   return session;
 }
 
@@ -241,6 +254,9 @@ export async function submitCheckpoint1AndRedTeam(
 
   session.evidence = decision.verifiedEvidence;
   session.checkpoint1 = decision;
+  // Clear any prior downstream outputs when revising Checkpoint #1
+  session.checkpoint2 = undefined;
+  session.finalBrief = undefined;
 
   session.traces.push(
     makeTrace(
@@ -440,7 +456,7 @@ export function renderMarkdownExport(session: AgentSession, brief: Omit<FinalBri
     '',
     `> Generated with **Crucible AI** (Human-Gated Founder Agent · Equal Access AI Policy Compliant · Runtime Cost: **€0.00**)  `,
     `> Provider: \`${session.telemetry.provider}\` | Model: \`${session.telemetry.model}\` (${session.telemetry.planLabel})  `,
-    `> Tokens: **${session.telemetry.totalTokens.toLocaleString()}** across **${session.telemetry.llmCalls}** LLM call(s) | Live DOM Compression: **${session.telemetry.compressionPct}%**`,
+    `> Tokens: **${session.telemetry.totalTokens.toLocaleString()}** across **${session.telemetry.llmCalls}** LLM call(s) | Live DOM Compression: **${session.telemetry.compressionPct}%** | Cache Hits: **${session.telemetry.cacheHits}**`,
     '',
     '## 1. Executive Summary',
     brief.executiveSummary,
@@ -457,7 +473,7 @@ export function renderMarkdownExport(session: AgentSession, brief: Omit<FinalBri
     '|---|---|---|---|---|',
     ...brief.battlecardRows.map(
       (r) =>
-        `| **${r.competitor}** | ${r.theirWedge.replace(/\|/g, '/')} | ${r.pricingCue.replace(/\|/g, '/')} | ${r.yourCounterWedge.replace(/\|/g, '/')} | ${r.proofNeeded.replace(/\|/g, '/')} |`
+        `| **${mdCell(r.competitor)}** | ${mdCell(r.theirWedge)} | ${mdCell(r.pricingCue)} | ${mdCell(r.yourCounterWedge)} | ${mdCell(r.proofNeeded)} |`
     ),
     '',
     '## 4. 48-Hour "Mom Test" Customer Discovery Script',
@@ -476,7 +492,7 @@ export function renderMarkdownExport(session: AgentSession, brief: Omit<FinalBri
     '|---|---|---|---|',
     ...brief.decisionAuditTrail.map(
       (a) =>
-        `| ${a.gate} | ${a.action.replace(/\|/g, '/')} | ${a.agentProposed.replace(/\|/g, '/')} | ${a.humanDecided.replace(/\|/g, '/')} |`
+        `| ${a.gate} | ${mdCell(a.action)} | ${mdCell(a.agentProposed)} | ${mdCell(a.humanDecided)} |`
     ),
     '',
     '## 7. Time-Saved & Frugality Receipt',

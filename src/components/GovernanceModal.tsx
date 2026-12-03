@@ -12,8 +12,8 @@ export function GovernanceModal({ open, onClose }: GovernanceModalProps) {
     <div className="modal-overlay" onClick={onClose} role="dialog" aria-label="Equal Access AI & Responsible AI Disclosure">
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={20} color="#047857" /> Equal Access AI & Responsible AI Statement
+          <h2 style={{ margin: 0, fontSize: '1.12rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ShieldCheck size={19} color="#166534" /> Equal Access AI &amp; Responsible AI Statement
           </h2>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close modal">
             <X size={18} />

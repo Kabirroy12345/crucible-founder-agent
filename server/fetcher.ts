@@ -17,12 +17,27 @@ const BLOCKED_HOST_PATTERNS = [
 const PRICING_REGEX =
   /(\$\s?\d+|€\s?\d+|£\s?\d+|\bfree\s+(plan|tier|trial)\b|\bper\s+month\b|\/mo\b|\bpricing\b|\benterprise\b|\bstarter\b|\bpro\s+plan\b|\bseat\b)/i;
 
-// Frugal 15-minute TTL cache so repeated scans avoid redundant network fetches
+// Frugal 15-minute TTL cache (bounded to 250 entries) so repeated scans avoid redundant network fetches
 const FETCH_CACHE_TTL_MS = 15 * 60 * 1000;
+const MAX_FETCH_CACHE_ENTRIES = 250;
 const fetchCache = new Map<string, { expiresAt: number; data: ScrapedSource }>();
 
 export function clearFetchCache(): void {
   fetchCache.clear();
+}
+
+function setFetchCache(key: string, data: ScrapedSource): void {
+  const now = Date.now();
+  if (fetchCache.size >= MAX_FETCH_CACHE_ENTRIES) {
+    for (const [k, v] of fetchCache) {
+      if (v.expiresAt <= now) fetchCache.delete(k);
+    }
+    if (fetchCache.size >= MAX_FETCH_CACHE_ENTRIES) {
+      const oldestKey = fetchCache.keys().next().value;
+      if (oldestKey) fetchCache.delete(oldestKey);
+    }
+  }
+  fetchCache.set(key, { expiresAt: now + FETCH_CACHE_TTL_MS, data });
 }
 
 export function normalizeAndValidateUrl(rawUrl: string): { ok: true; url: URL } | { ok: false; reason: string } {
@@ -59,7 +74,9 @@ function getSpacedText($: cheerio.CheerioAPI, el: Parameters<cheerio.CheerioAPI>
   clone.find('*').each((_, child) => {
     $(child).prepend(' ').append(' ');
   });
-  return cleanText(clone.text()).replace(/\s+([.,;:!?])/g, '$1');
+  return cleanText(clone.text())
+    .replace(/\s+([.,;:!?)\]}%])/g, '$1')
+    .replace(/([(\[{])\s+/g, '$1');
 }
 
 export function extractFrugalEvidenceFromHtml(html: string, url: string): Omit<ScrapedSource, 'httpStatus' | 'fetchedAt' | 'status' | 'warning'> {
@@ -223,10 +240,7 @@ export async function fetchCompetitorSource(rawUrl: string): Promise<ScrapedSour
         fetchedAt,
         cacheHit: false,
       };
-      fetchCache.set(targetUrl, {
-        expiresAt: Date.now() + FETCH_CACHE_TTL_MS,
-        data: result,
-      });
+      setFetchCache(targetUrl, result);
       return result;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

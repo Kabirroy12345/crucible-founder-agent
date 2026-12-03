@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Award,
   Check,
   Clock,
   Copy,
@@ -36,11 +35,22 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
 
   const handleCopyMarkdown = async () => {
     try {
-      await navigator.clipboard.writeText(brief.markdownExport);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(brief.markdownExport);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = brief.markdownExport;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard fallback ignored gracefully
+      // Fallback ignored gracefully
     }
   };
 
@@ -48,38 +58,38 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
 
   return (
     <div className="stack">
-      {/* Top Export & Summary Header */}
+      {/* Executive Dossier Masthead */}
       <div
         className="card"
         style={{
-          background: 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 65%)',
-          borderColor: 'var(--emerald-border)',
+          borderTop: '3px solid var(--emerald)',
+          background: '#ffffff',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ maxWidth: 680 }}>
-            <span className="pill pill-emerald" style={{ marginBottom: 8 }}>
-              <Award size={14} /> Human-Signed Strategic Brief Complete
-            </span>
-            <h2 style={{ margin: '4px 0 8px', fontSize: '1.4rem', fontWeight: 800 }}>
-              {session.input.startupName} — Positioning Brief & 48h Validation Kit
+            <div className="eyebrow" style={{ color: 'var(--emerald)', marginBottom: 6 }}>
+              HUMAN-SIGNED STRATEGIC DOSSIER · COMPLETE
+            </div>
+            <h2 className="serif" style={{ margin: '0 0 8px', fontSize: '2rem', lineHeight: 1.1 }}>
+              {session.input.startupName} — Positioning Brief &amp; 48h Validation Kit
             </h2>
-            <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+            <p style={{ margin: 0, fontSize: '0.91rem', color: 'var(--ink-secondary)' }}>
               {brief.executiveSummary}
             </p>
           </div>
 
-          <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="no-print" style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary btn-sm" onClick={handleCopyMarkdown}>
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? 'Copied Markdown!' : 'Copy Markdown'}
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+              {copied ? 'Copied Markdown' : 'Copy Markdown'}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => downloadFile(brief.markdownExport, `${slug}-crucible-brief.md`, 'text/markdown')}
             >
-              <Download size={15} /> Export .md
+              <Download size={14} /> Export .md
             </button>
             <button
               type="button"
@@ -88,20 +98,20 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
                 downloadFile(JSON.stringify(session, null, 2), `${slug}-crucible-session.json`, 'application/json')
               }
             >
-              <FileJson size={15} /> Export JSON
+              <FileJson size={14} /> Export JSON
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
-              <Printer size={15} /> Print / PDF
+              <Printer size={14} /> Print / PDF
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onStartNew}>
-              <RotateCcw size={15} /> New Run
+              <RotateCcw size={14} /> New Run
             </button>
           </div>
         </div>
 
-        {/* KPI Strip */}
-        <div className="grid-3" style={{ marginTop: 18 }}>
-          <div className="kpi-box" style={{ background: '#ffffff' }}>
+        {/* KPI Ledger */}
+        <div className="grid-3" style={{ marginTop: 20 }}>
+          <div className="kpi-box">
             <div className="kpi-label">Measured Time Saved</div>
             <div className="kpi-value" style={{ color: 'var(--emerald)' }}>
               {(brief.timeSavedReport.minutesSaved / 60).toFixed(1)} hrs ({brief.timeSavedReport.percentTimeSaved}%)
@@ -111,7 +121,7 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
             </div>
           </div>
 
-          <div className="kpi-box" style={{ background: '#ffffff' }}>
+          <div className="kpi-box">
             <div className="kpi-label">Confidence Calibration</div>
             <div className="kpi-value" style={{ color: 'var(--brand)' }}>
               {brief.confidenceCalibration.preGate}/5 → {brief.confidenceCalibration.postGate}/5
@@ -119,31 +129,32 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
             <div className="kpi-sub">{brief.confidenceCalibration.interpretation}</div>
           </div>
 
-          <div className="kpi-box" style={{ background: '#ffffff' }}>
+          <div className="kpi-box">
             <div className="kpi-label">Equal Access Frugality Receipt</div>
-            <div className="kpi-value" style={{ color: 'var(--ink)' }}>
+            <div className="kpi-value mono" style={{ fontSize: '1.35rem' }}>
               €0.00 · {session.telemetry.totalTokens.toLocaleString()} tok
             </div>
             <div className="kpi-sub">
-              {session.telemetry.llmCalls} LLM call(s) · {session.telemetry.compressionPct}% DOM pruning
+              {session.telemetry.llmCalls} LLM call(s) · {session.telemetry.compressionPct}% DOM pruning · {session.telemetry.cacheHits} cache hit(s)
             </div>
           </div>
         </div>
       </div>
 
       {/* Positioning Statement */}
-      <div className="card" style={{ borderLeft: '4px solid var(--brand)' }}>
-        <div className="kpi-label" style={{ color: 'var(--brand)' }}>
-          Human-Approved Positioning Statement
+      <div className="card" style={{ borderLeft: '4px solid var(--brand)', background: 'var(--surface-subtle)' }}>
+        <div className="eyebrow" style={{ color: 'var(--brand)', marginBottom: 6 }}>
+          HUMAN-APPROVED POSITIONING STATEMENT
         </div>
-        <p style={{ margin: '8px 0 0', fontSize: '1.08rem', fontWeight: 700, color: 'var(--ink)' }}>
+        <p className="serif" style={{ margin: 0, fontSize: '1.48rem', lineHeight: 1.3, color: 'var(--ink)' }}>
           “{brief.chosenPositioningStatement}”
         </p>
       </div>
 
       {/* Competitor Battlecard */}
       <div className="card">
-        <h3 className="card-title" style={{ marginBottom: 12 }}>
+        <div className="eyebrow" style={{ marginBottom: 4 }}>MARKET MATRIX</div>
+        <h3 className="card-title" style={{ marginBottom: 14 }}>
           Verified Competitor Battlecard (Excludes Rejected Claims)
         </h3>
         <div style={{ overflowX: 'auto' }}>
@@ -163,7 +174,7 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
                   <td style={{ fontWeight: 700 }}>{row.competitor}</td>
                   <td>{row.theirWedge}</td>
                   <td>{row.pricingCue}</td>
-                  <td style={{ color: 'var(--brand)', fontWeight: 500 }}>{row.yourCounterWedge}</td>
+                  <td style={{ color: 'var(--brand)', fontWeight: 600 }}>{row.yourCounterWedge}</td>
                   <td>{row.proofNeeded}</td>
                 </tr>
               ))}
@@ -176,11 +187,12 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <div className="card stack">
           <div>
-            <h3 className="card-title">
-              <MessageSquareQuote size={18} color="#4338ca" /> 48-Hour “Mom Test” Customer Discovery Script
+            <div className="eyebrow">CUSTOMER DISCOVERY</div>
+            <h3 className="card-title" style={{ marginTop: 2 }}>
+              <MessageSquareQuote size={17} color="#143a31" /> 48-Hour “Mom Test” Script
             </h3>
             <p className="card-desc">
-              Non-leading questions focused on past behavior — designed to falsify your riskiest assumptions.
+              Non-leading questions about past behavior — built to falsify your riskiest assumptions.
             </p>
           </div>
           {brief.momTestScript.map((q, idx) => (
@@ -188,22 +200,25 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
               key={idx}
               style={{
                 border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: 13,
+                borderRadius: 8,
+                padding: 14,
                 background: 'var(--surface-subtle)',
               }}
             >
-              <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-                Q{idx + 1} · Tests: {q.targetAssumption.length > 95 ? `${q.targetAssumption.slice(0, 95).replace(/\s+\S*$/, '')}…` : q.targetAssumption}
+              <div className="eyebrow" style={{ fontSize: '0.67rem' }}>
+                Q0{idx + 1} · TESTS:{' '}
+                {q.targetAssumption.length > 95
+                  ? `${q.targetAssumption.slice(0, 95).replace(/\s+\S*$/, '')}…`
+                  : q.targetAssumption}
               </div>
               <p style={{ margin: '6px 0 8px', fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)' }}>
                 “{q.question}”
               </p>
               <div style={{ fontSize: '0.8rem', color: 'var(--emerald)' }}>
-                <strong>✓ Validate:</strong> {q.whatToListenFor}
+                <strong>Validate:</strong> {q.whatToListenFor}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--crimson)', marginTop: 3 }}>
-                <strong>✕ Red Flag:</strong> {q.redFlagSignal}
+              <div style={{ fontSize: '0.8rem', color: 'var(--crimson)', marginTop: 4 }}>
+                <strong>Red Flag:</strong> {q.redFlagSignal}
               </div>
             </div>
           ))}
@@ -211,10 +226,11 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
 
         <div className="stack">
           <div className="card">
+            <div className="eyebrow" style={{ marginBottom: 4 }}>EXECUTION CADENCE</div>
             <h3 className="card-title" style={{ marginBottom: 12 }}>
-              <Clock size={18} color="#047857" /> Next 48-Hour Execution Sequence
+              <Clock size={17} color="#166534" /> Next 48-Hour Action Sequence
             </h3>
-            <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 10, fontSize: '0.88rem' }}>
+            <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 10, fontSize: '0.87rem' }}>
               {brief.next48hPlan.map((step, i) => (
                 <li key={i} style={{ color: 'var(--ink-secondary)' }}>
                   {step}
@@ -224,8 +240,9 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
           </div>
 
           <div className="card">
-            <h3 className="card-title" style={{ marginBottom: 10 }}>
-              Time-Saved Breakdown (Before vs. After)
+            <div className="eyebrow" style={{ marginBottom: 4 }}>TIME-SAVED RECEIPT</div>
+            <h3 className="card-title" style={{ marginBottom: 12 }}>
+              Before vs. After Breakdown
             </h3>
             <table className="data-table">
               <thead>
@@ -240,7 +257,7 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
                   <tr key={idx}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{row.task}</div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>Human: {row.humanRole}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Human: {row.humanRole}</div>
                     </td>
                     <td className="mono">{row.manualMinutes}m</td>
                     <td className="mono" style={{ color: 'var(--emerald)', fontWeight: 700 }}>
@@ -254,16 +271,17 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
         </div>
       </div>
 
-      {/* Decision Audit Trail (Critical Thinking by Design Proof) */}
+      {/* Decision Audit Trail */}
       <div className="card">
         <div className="card-header">
           <div>
-            <h3 className="card-title">
-              <ShieldCheck size={18} color="#d97706" /> Human Judgment Decision Audit Trail
+            <div className="eyebrow" style={{ color: 'var(--gate-ink)' }}>GOVERNANCE LEDGER</div>
+            <h3 className="card-title" style={{ marginTop: 2 }}>
+              <ShieldCheck size={17} color="#b8560b" /> Human Judgment Decision Audit Trail
             </h3>
             <p className="card-desc">
-              Immutable record proving what the AI agent proposed vs. what the human founder verified, edited, rejected,
-              and decided.
+              Immutable record proving what the AI agent proposed versus what the human founder verified, edited,
+              rejected, and signed off.
             </p>
           </div>
         </div>
@@ -282,7 +300,7 @@ export function BriefReportStep({ session, onStartNew }: BriefReportStepProps) {
               {brief.decisionAuditTrail.map((entry, idx) => (
                 <tr key={idx}>
                   <td>
-                    <span className="pill pill-amber">{entry.gate}</span>
+                    <span className="pill pill-amber mono">{entry.gate}</span>
                   </td>
                   <td style={{ fontWeight: 600 }}>{entry.action}</td>
                   <td style={{ color: 'var(--ink-muted)' }}>{entry.agentProposed}</td>

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
   Edit3,
   ExternalLink,
@@ -24,6 +27,7 @@ interface EvidenceGateStepProps {
   startupName: string;
   evidence: CompetitorEvidence[];
   scrapedSources: ScrapedSource[];
+  priorDecision?: Checkpoint1Decision;
   onSubmitCheckpoint1: (decision: Checkpoint1Decision) => Promise<void>;
   onBack: () => void;
   loading: boolean;
@@ -33,6 +37,7 @@ export function EvidenceGateStep({
   startupName,
   evidence: initialEvidence,
   scrapedSources,
+  priorDecision,
   onSubmitCheckpoint1,
   onBack,
   loading,
@@ -44,12 +49,17 @@ export function EvidenceGateStep({
     }))
   );
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [sacrifices, setSacrifices] = useState<string[]>([TRADE_OFF_OPTIONS[0], TRADE_OFF_OPTIONS[1]]);
+  const [sacrifices, setSacrifices] = useState<string[]>(
+    priorDecision?.sacrificedDimensions?.length
+      ? [...priorDecision.sacrificedDimensions]
+      : [TRADE_OFF_OPTIONS[0], TRADE_OFF_OPTIONS[1]]
+  );
   const [customSacrifice, setCustomSacrifice] = useState('');
   const [focusStatement, setFocusStatement] = useState(
-    `Focus ${startupName} exclusively on one urgent workflow for lean teams—avoiding enterprise bloat until 20 paying design partners validate retention.`
+    priorDecision?.founderFocusStatement ||
+      `Focus ${startupName} exclusively on one urgent workflow for lean teams—avoiding enterprise bloat until 20 paying design partners validate retention.`
   );
-  const [preConfidence, setPreConfidence] = useState<number>(4);
+  const [preConfidence, setPreConfidence] = useState<number>(priorDecision?.preConfidence || 4);
 
   const activeCount = items.filter((i) => i.humanStatus !== 'rejected').length;
 
@@ -93,6 +103,7 @@ export function EvidenceGateStep({
 
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEditingId(null);
     await onSubmitCheckpoint1({
       verifiedEvidence: items,
       sacrificedDimensions: sacrifices,
@@ -106,19 +117,19 @@ export function EvidenceGateStep({
       {/* Mandatory Human Gate Banner */}
       <div className="human-gate-banner">
         <div className="gate-icon-box">
-          <ShieldAlert size={22} />
+          <ShieldAlert size={20} />
         </div>
         <div>
-          <span className="pill pill-amber" style={{ marginBottom: 6 }}>
-            MANDATORY HUMAN CHECKPOINT #1 · AGENT PAUSED
-          </span>
+          <div className="eyebrow" style={{ color: 'var(--gate-ink)' }}>
+            MANDATORY HUMAN CHECKPOINT 01 · PIPELINE PAUSED
+          </div>
           <h2 className="gate-banner-title">
-            Audit Competitor Evidence & Declare Strategic Trade-Offs
+            Audit Competitor Evidence &amp; Declare Strategic Trade-Offs
           </h2>
           <p className="gate-banner-text">
-            Crucible refuses to generate strategy on unchecked web scrapes. Verify, edit, or reject each competitor
-            claim below using its verbatim quote and source URL, then explicitly declare what{' '}
-            <strong>{startupName}</strong> is willing to sacrifice.
+            Crucible refuses to synthesize strategy on unchecked web scrapes. Verify, inline-edit, or reject each
+            competitor card below against its verbatim quote, then declare what <strong>{startupName}</strong> will
+            explicitly sacrifice.
           </p>
         </div>
       </div>
@@ -135,27 +146,30 @@ export function EvidenceGateStep({
               key={item.id}
               className="card"
               style={{
-                opacity: isRejected ? 0.62 : 1,
-                borderColor:
+                opacity: isRejected ? 0.68 : 1,
+                borderLeft:
                   item.humanStatus === 'verified'
-                    ? 'var(--emerald-border)'
+                    ? '3px solid var(--emerald)'
                     : item.humanStatus === 'edited'
-                      ? 'var(--brand-border)'
+                      ? '3px solid var(--brand)'
                       : isRejected
-                        ? 'var(--crimson-border)'
-                        : 'var(--border)',
+                        ? '3px solid var(--crimson)'
+                        : '1px solid var(--border)',
               }}
             >
               <div className="card-header" style={{ flexWrap: 'wrap' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <h3 className="card-title">{item.name}</h3>
+                    <h3 className="card-title" style={{ fontSize: '1.08rem' }}>
+                      {item.name}
+                    </h3>
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
+                      className="mono"
                       style={{
-                        fontSize: '0.78rem',
+                        fontSize: '0.75rem',
                         color: 'var(--brand)',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -174,11 +188,11 @@ export function EvidenceGateStep({
                             : 'pill-amber'
                       }`}
                     >
-                      Confidence: {item.confidence.toUpperCase()}
+                      {item.confidence.toUpperCase()} CONFIDENCE
                     </span>
                     {rawSrc && rawSrc.status === 'live_fetched' && (
-                      <span className="pill mono" style={{ fontSize: '0.71rem' }}>
-                        DOM pruned {rawSrc.compressionPct}%
+                      <span className="pill mono" style={{ fontSize: '0.7rem' }}>
+                        {rawSrc.cacheHit ? 'CACHE HIT · ' : ''}DOM pruned {rawSrc.compressionPct}%
                       </span>
                     )}
                   </div>
@@ -206,35 +220,51 @@ export function EvidenceGateStep({
                     className={`status-btn ${item.humanStatus === 'verified' ? 'active-verified' : ''}`}
                     onClick={() => setStatus(item.id, 'verified')}
                   >
-                    <CheckCircle2 size={14} /> Verify
+                    <CheckCircle2 size={13} /> Verify
                   </button>
                   <button
                     type="button"
                     className={`status-btn ${item.humanStatus === 'edited' || isEditing ? 'active-edited' : ''}`}
-                    onClick={() => setStatus(item.id, 'edited')}
+                    onClick={() => {
+                      if (isEditing) setEditingId(null);
+                      else setStatus(item.id, 'edited');
+                    }}
                   >
-                    <Edit3 size={14} /> Edit
+                    <Edit3 size={13} /> {isEditing ? 'Close Editor' : 'Edit'}
                   </button>
                   <button
                     type="button"
                     className={`status-btn ${item.humanStatus === 'rejected' ? 'active-rejected' : ''}`}
                     onClick={() => setStatus(item.id, 'rejected')}
                   >
-                    <XCircle size={14} /> Reject
+                    <XCircle size={13} /> Reject
                   </button>
                 </div>
               </div>
 
               {/* Verbatim Quote */}
               <div className={`quote-box ${item.sourceStatus !== 'live_fetched' ? 'unverified' : ''}`}>
-                <strong style={{ fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Verbatim Source Quote:
-                </strong>{' '}
+                <span className="eyebrow" style={{ color: 'var(--brand)', marginRight: 8 }}>
+                  VERBATIM SOURCE QUOTE
+                </span>
                 “{item.verbatimQuote}”
               </div>
 
+              {/* Rejection reason input */}
+              {isRejected && (
+                <div className="field" style={{ marginTop: 12 }}>
+                  <label>Rejection Reason (Logged to Decision Audit Trail)</label>
+                  <input
+                    type="text"
+                    value={item.humanNote}
+                    onChange={(e) => updateItemField(item.id, 'humanNote', e.target.value)}
+                    placeholder="e.g. Enterprise-only suite outside our Seed-stage ICP segment"
+                  />
+                </div>
+              )}
+
               {/* Editable or Read View */}
-              {isEditing ? (
+              {isEditing && !isRejected ? (
                 <div className="grid-2" style={{ marginTop: 14 }}>
                   <div className="field">
                     <label>Edit Positioning Claim (Human Override)</label>
@@ -254,45 +284,63 @@ export function EvidenceGateStep({
                   </div>
                   <div className="field" style={{ gridColumn: '1 / -1' }}>
                     <label>Founder Audit Note (Logged to Decision Audit Trail)</label>
-                    <input
-                      type="text"
-                      value={item.humanNote}
-                      onChange={(e) => updateItemField(item.id, 'humanNote', e.target.value)}
-                      placeholder="e.g. Verified pricing page manually: starts at $299/mo, not free for teams"
-                    />
+                    <div style={{ display: 'flex', gap: 10 }}>
+                      <input
+                        type="text"
+                        value={item.humanNote}
+                        onChange={(e) => updateItemField(item.id, 'humanNote', e.target.value)}
+                        placeholder="e.g. Verified pricing page manually: starts at $299/mo for teams"
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        style={{ flexShrink: 0 }}
+                        onClick={() => setEditingId(null)}
+                      >
+                        <Check size={14} /> Save Edit
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="grid-2" style={{ marginTop: 14, fontSize: '0.86rem' }}>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.76rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-                      Observed Positioning
+                !isRejected && (
+                  <div className="grid-2" style={{ marginTop: 15, fontSize: '0.85rem' }}>
+                    <div>
+                      <div className="eyebrow">OBSERVED POSITIONING</div>
+                      <p style={{ margin: '4px 0 12px', color: 'var(--ink)' }}>{item.positioningClaim}</p>
+                      <div className="eyebrow">PRICING CUE</div>
+                      <p style={{ margin: '4px 0 0', color: 'var(--ink-secondary)' }}>{item.pricingModel}</p>
+                      {item.humanNote && (
+                        <div
+                          style={{
+                            marginTop: 10,
+                            padding: '6px 10px',
+                            borderRadius: 5,
+                            background: 'var(--brand-soft)',
+                            fontSize: '0.78rem',
+                            color: 'var(--brand)',
+                          }}
+                        >
+                          <strong>Founder Audit Note:</strong> {item.humanNote}
+                        </div>
+                      )}
                     </div>
-                    <p style={{ margin: '4px 0 10px' }}>{item.positioningClaim}</p>
-                    <div style={{ fontWeight: 700, fontSize: '0.76rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-                      Pricing Cue
+                    <div>
+                      <div className="eyebrow">CLAIMED STRENGTHS</div>
+                      <ul style={{ margin: '4px 0 12px', paddingLeft: 18, color: 'var(--ink-secondary)' }}>
+                        {item.claimedStrengths.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                      <div className="eyebrow">OBSERVABLE GAPS</div>
+                      <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--ink-secondary)' }}>
+                        {item.observableGaps.map((g, i) => (
+                          <li key={i}>{g}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <p style={{ margin: '4px 0 0' }}>{item.pricingModel}</p>
                   </div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.76rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-                      Claimed Strengths
-                    </div>
-                    <ul style={{ margin: '4px 0 10px', paddingLeft: 18 }}>
-                      {item.claimedStrengths.map((s, i) => (
-                        <li key={i}>{s}</li>
-                      ))}
-                    </ul>
-                    <div style={{ fontWeight: 700, fontSize: '0.76rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-                      Observable Gaps
-                    </div>
-                    <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                      {item.observableGaps.map((g, i) => (
-                        <li key={i}>{g}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                )
               )}
             </div>
           );
@@ -302,11 +350,12 @@ export function EvidenceGateStep({
       {/* Forced Trade-off Matrix & Pre-Confidence */}
       <div className="card stack">
         <div>
-          <h3 className="card-title">
-            <Scale size={18} color="#d97706" /> Forced Strategic Trade-Offs (No “Better, Cheaper, Faster for Everyone”)
+          <div className="eyebrow" style={{ color: 'var(--gate-ink)' }}>STRATEGIC DISCIPLINE</div>
+          <h3 className="card-title" style={{ marginTop: 2 }}>
+            <Scale size={17} color="#b8560b" /> Forced Strategic Trade-Offs (No “Better, Cheaper, Faster for Everyone”)
           </h3>
           <p className="card-desc">
-            Real strategy requires saying NO. Select 1–5 dimensions you explicitly refuse to optimize for right now.
+            Strategy requires saying NO. Select 1–5 dimensions you explicitly refuse to optimize for right now.
           </p>
         </div>
 
@@ -341,6 +390,12 @@ export function EvidenceGateStep({
             type="text"
             value={customSacrifice}
             onChange={(e) => setCustomSacrifice(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustomSacrifice();
+              }
+            }}
             placeholder="Add a custom sacrifice (e.g. On-prem deployment)"
           />
           <button type="button" className="btn btn-secondary btn-sm" onClick={addCustomSacrifice}>
@@ -350,7 +405,10 @@ export function EvidenceGateStep({
 
         <div className="grid-2" style={{ alignItems: 'end' }}>
           <div className="field">
-            <label htmlFor="focusStatement">Your Strategic Focus Constraint (1–2 sentences)</label>
+            <label htmlFor="focusStatement">
+              Strategic Focus Constraint
+              <span className="field-hint mono">{focusStatement.trim().length}/10 min</span>
+            </label>
             <textarea
               id="focusStatement"
               required
@@ -361,8 +419,8 @@ export function EvidenceGateStep({
           </div>
           <div className="field">
             <label>
-              Pre-Red-Team Confidence in Your Original Hypothesis
-              <span className="field-hint">Tracked before & after critical thinking</span>
+              Pre-Red-Team Confidence Baseline
+              <span className="field-hint">Calibrated before &amp; after critique</span>
             </label>
             <div className="rating-row">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -375,32 +433,44 @@ export function EvidenceGateStep({
                   {n}
                 </button>
               ))}
-              <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginLeft: 6 }}>
+              <span style={{ fontSize: '0.79rem', color: 'var(--ink-muted)', marginLeft: 4 }}>
                 {preConfidence}/5 ({preConfidence <= 2 ? 'Exploratory' : preConfidence === 3 ? 'Moderate' : 'High conviction'})
               </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--border)', flexWrap: 'wrap', gap: 12 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 14,
+            borderTop: '1px solid var(--border)',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
           <button type="button" className="btn btn-secondary" onClick={onBack} disabled={loading}>
-            ← Back to Setup
+            <ArrowLeft size={15} /> Back to Setup
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-              Active evidence: <strong>{activeCount}/{items.length}</strong> · Sacrifices: <strong>{sacrifices.length}</strong>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+              Active: <strong>{activeCount}/{items.length}</strong> · Sacrifices: <strong>{sacrifices.length}</strong>
             </span>
             <button
               type="submit"
               className="btn btn-gate btn-lg"
-              disabled={loading || activeCount === 0 || sacrifices.length === 0}
+              disabled={loading || activeCount === 0 || sacrifices.length === 0 || focusStatement.trim().length < 10}
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} className="spin" /> Running Adversarial Red-Team Agent...
+                  <Loader2 size={17} className="spin" /> Running Adversarial Red-Team Agent...
                 </>
               ) : (
-                <>Approve Checkpoint #1 & Trigger Red-Team →</>
+                <>
+                  Approve Checkpoint #1 &amp; Trigger Red-Team <ArrowRight size={16} />
+                </>
               )}
             </button>
           </div>

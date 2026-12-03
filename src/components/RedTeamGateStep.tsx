@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   CheckSquare,
   Flame,
   FlaskConical,
@@ -14,6 +16,7 @@ interface RedTeamGateStepProps {
   preConfidence: number;
   redTeam: RedTeamOutput;
   onSubmitCheckpoint2: (decision: Checkpoint2Decision) => Promise<void>;
+  onBack: () => void;
   loading: boolean;
 }
 
@@ -22,6 +25,7 @@ export function RedTeamGateStep({
   preConfidence,
   redTeam,
   onSubmitCheckpoint2,
+  onBack,
   loading,
 }: RedTeamGateStepProps) {
   const [responses, setResponses] = useState<
@@ -30,8 +34,8 @@ export function RedTeamGateStep({
     const initial: Record<string, { founderAction: 'defend' | 'pivot' | 'open_risk'; founderResponse: string }> = {};
     redTeam.objections.forEach((obj, i) => {
       initial[obj.id] = {
-        founderAction: i === 0 ? 'defend' : 'open_risk',
-        founderResponse: '',
+        founderAction: obj.founderAction !== 'pending' ? obj.founderAction : i === 0 ? 'defend' : 'open_risk',
+        founderResponse: obj.founderResponse || '',
       };
     });
     return initial;
@@ -45,6 +49,9 @@ export function RedTeamGateStep({
   const substantiveCount = Object.values(responses).filter(
     (r) => r.founderResponse.trim().length >= 10
   ).length;
+
+  const customValid = selectedWedge !== 'custom' || customWedgeHeadline.trim().length >= 10;
+  const canSignOff = substantiveCount > 0 && decisionRationale.trim().length >= 12 && customValid;
 
   const updateResponse = (
     id: string,
@@ -82,6 +89,7 @@ export function RedTeamGateStep({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canSignOff) return;
     await onSubmitCheckpoint2({
       objectionResponses: redTeam.objections.map((obj) => ({
         id: obj.id,
@@ -100,35 +108,40 @@ export function RedTeamGateStep({
       {/* Mandatory Human Gate #2 Banner */}
       <div className="human-gate-banner">
         <div className="gate-icon-box">
-          <ShieldAlert size={22} />
+          <ShieldAlert size={20} />
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <span className="pill pill-amber">MANDATORY HUMAN CHECKPOINT #2 · CRITICAL THINKING GATE</span>
+            <div className="eyebrow" style={{ color: 'var(--gate-ink)' }}>
+              MANDATORY HUMAN CHECKPOINT 02 · CRITICAL THINKING GATE
+            </div>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={handleQuickFillDemo}
               title="Prefill realistic founder rebuttals for quick judge evaluation"
             >
-              Prefill Sample Founder Rebuttals (Judge Quick-Test)
+              Prefill Sample Rebuttals (Judge Quick-Test)
             </button>
           </div>
-          <h2 className="gate-banner-title" style={{ marginTop: 6 }}>
-            Pressure-Test Your Thesis & Choose Your Positioning Wedge
+          <h2 className="gate-banner-title">
+            Pressure-Test Your Thesis &amp; Choose Your Positioning Wedge
           </h2>
           <p className="gate-banner-text">
             Crucible deliberately refused to pick a winning strategy for <strong>{startupName}</strong>. Rebut at
-            least one adversarial objection below, choose between Option A, Option B, or your own Custom Wedge, and
+            least one adversarial objection below, choose between Option A, Option B, or your own Custom Override, and
             record your written rationale.
           </p>
         </div>
       </div>
 
       {/* Blind-Spot Summary */}
-      <div className="card" style={{ borderLeft: '4px solid var(--crimson)', background: '#fff9fa' }}>
+      <div className="card" style={{ borderLeft: '4px solid var(--crimson)', background: 'var(--crimson-soft)' }}>
+        <div className="eyebrow" style={{ color: 'var(--crimson)', marginBottom: 4 }}>
+          ADVERSARIAL DIAGNOSIS
+        </div>
         <h3 className="card-title" style={{ color: 'var(--crimson)' }}>
-          <Flame size={18} /> Red-Team Blind-Spot Diagnosis
+          <Flame size={17} /> Red-Team Blind-Spot Summary
         </h3>
         <p style={{ margin: '8px 0 0', fontSize: '0.92rem', color: 'var(--ink)' }}>
           {redTeam.blindSpotSummary}
@@ -138,10 +151,13 @@ export function RedTeamGateStep({
       {/* Adversarial Objections */}
       <div className="card stack">
         <div>
-          <h3 className="card-title">1. Evidence-Grounded Red-Team Objections</h3>
+          <div className="eyebrow">CHALLENGE 01</div>
+          <h3 className="card-title" style={{ marginTop: 2 }}>
+            Evidence-Grounded Red-Team Objections
+          </h3>
           <p className="card-desc">
-            Decide whether to <strong>Defend</strong>, <strong>Pivot</strong>, or log as an <strong>Open Risk</strong>.
-            At least one substantive written response (10+ characters) is required to unlock Stage 4.
+            Select <strong>Defend</strong>, <strong>Pivot</strong>, or <strong>Flag Open Risk</strong>. At least one
+            substantive written rebuttal (10+ characters) is enforced before Stage 4 unlocks.
           </p>
         </div>
 
@@ -153,34 +169,34 @@ export function RedTeamGateStep({
                 key={obj.id}
                 style={{
                   border: '1px solid var(--border)',
-                  borderRadius: 12,
+                  borderRadius: 8,
                   padding: 16,
                   background: 'var(--surface-subtle)',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span
-                      className={`pill ${
-                        obj.severity === 'critical'
-                          ? 'pill-crimson'
-                          : obj.severity === 'major'
-                            ? 'pill-amber'
-                            : 'pill-brand'
-                      }`}
-                    >
-                      {obj.severity.toUpperCase()}
-                    </span>
-                    <span className="pill">{obj.category}</span>
-                    <strong style={{ fontSize: '0.94rem' }}>{obj.title}</strong>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span
+                    className={`pill ${
+                      obj.severity === 'critical'
+                        ? 'pill-crimson'
+                        : obj.severity === 'major'
+                          ? 'pill-amber'
+                          : 'pill-brand'
+                    }`}
+                  >
+                    {obj.severity.toUpperCase()}
+                  </span>
+                  <span className="eyebrow">{obj.category}</span>
                 </div>
+                <strong style={{ display: 'block', marginTop: 6, fontSize: '0.96rem', color: 'var(--ink)' }}>
+                  {obj.title}
+                </strong>
 
-                <p style={{ margin: '8px 0 8px', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+                <p style={{ margin: '6px 0 8px', fontSize: '0.87rem', color: 'var(--ink-secondary)' }}>
                   {obj.challenge}
                 </p>
-                <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginBottom: 12 }}>
-                  <strong>Grounded in:</strong> {obj.groundedEvidenceRef}
+                <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginBottom: 12 }}>
+                  Grounded in: {obj.groundedEvidenceRef}
                 </div>
 
                 <div className="grid-2" style={{ gap: 12, alignItems: 'start' }}>
@@ -212,7 +228,14 @@ export function RedTeamGateStep({
                     </div>
                   </div>
                   <div className="field">
-                    <label>Your Rebuttal / Adjustment Note</label>
+                    <label>
+                      Your Rebuttal / Adjustment Note
+                      <span className="field-hint mono">
+                        {state.founderResponse.trim().length >= 10
+                          ? '✓ logged'
+                          : `${state.founderResponse.trim().length}/10 chars`}
+                      </span>
+                    </label>
                     <textarea
                       rows={2}
                       value={state.founderResponse}
@@ -231,11 +254,12 @@ export function RedTeamGateStep({
       <div className="card">
         <div className="card-header">
           <div>
-            <h3 className="card-title">
-              <FlaskConical size={18} color="#4338ca" /> 2. Load-Bearing Assumptions & 48-Hour Falsification Ledger
+            <div className="eyebrow">CHALLENGE 02</div>
+            <h3 className="card-title" style={{ marginTop: 2 }}>
+              <FlaskConical size={17} color="#143a31" /> Load-Bearing Assumptions &amp; 48-Hour Falsification Ledger
             </h3>
             <p className="card-desc">
-              These assumptions will automatically generate your non-leading “Mom Test” customer discovery script.
+              These assumptions directly seed your non-leading “Mom Test” customer interview script.
             </p>
           </div>
         </div>
@@ -270,12 +294,13 @@ export function RedTeamGateStep({
       {/* Competing Positioning Wedges (Human Decision Required) */}
       <div className="card stack">
         <div>
-          <h3 className="card-title">
-            <GitFork size={18} color="#4338ca" /> 3. Choose Your Positioning Wedge (Agent Presents Options — Human Decides)
+          <div className="eyebrow">CHALLENGE 03 · IRREVERSIBLE BET</div>
+          <h3 className="card-title" style={{ marginTop: 2 }}>
+            <GitFork size={17} color="#143a31" /> Choose Your Positioning Wedge (Agent Presents Options — Human Decides)
           </h3>
           <p className="card-desc">
-            Select Option A, Option B, or synthesize your own Custom Wedge. Your rationale is recorded permanently in
-            the Decision Audit Trail.
+            Select Option A, Option B, or override with your own Custom Wedge. Your decision rationale is recorded
+            permanently in the Decision Audit Trail.
           </p>
         </div>
 
@@ -288,19 +313,22 @@ export function RedTeamGateStep({
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') setSelectedWedge(opt.id);
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedWedge(opt.id);
+                }
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="pill pill-brand">{opt.id === 'option_a' ? 'OPTION A' : 'OPTION B'}</span>
+                <span className="pill pill-brand mono">{opt.id === 'option_a' ? 'OPTION A' : 'OPTION B'}</span>
                 {selectedWedge === opt.id && (
                   <span className="pill pill-emerald">
-                    <CheckSquare size={13} /> Selected by Founder
+                    <CheckSquare size={12} /> Selected by Founder
                   </span>
                 )}
               </div>
-              <strong style={{ fontSize: '1rem' }}>{opt.label}</strong>
-              <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--brand)' }}>
+              <strong style={{ fontSize: '0.98rem', color: 'var(--ink)' }}>{opt.label}</strong>
+              <div className="serif" style={{ fontSize: '1.22rem', lineHeight: 1.25, color: 'var(--brand)' }}>
                 “{opt.headline}”
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', display: 'grid', gap: 5 }}>
@@ -328,12 +356,19 @@ export function RedTeamGateStep({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') setSelectedWedge('custom');
+            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              setSelectedWedge('custom');
+            }
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ fontSize: '0.92rem' }}>Option C — Override with Your Own Custom Positioning Wedge</strong>
-            {selectedWedge === 'custom' && <span className="pill pill-emerald">Selected by Founder</span>}
+            <strong style={{ fontSize: '0.9rem' }}>Option C — Override with Your Own Custom Positioning Wedge</strong>
+            {selectedWedge === 'custom' && (
+              <span className="pill pill-emerald">
+                Selected ({customWedgeHeadline.trim().length}/10 min)
+              </span>
+            )}
           </div>
           {selectedWedge === 'custom' && (
             <input
@@ -341,7 +376,7 @@ export function RedTeamGateStep({
               value={customWedgeHeadline}
               onClick={(e) => e.stopPropagation()}
               onChange={(e) => setCustomWedgeHeadline(e.target.value)}
-              placeholder="Write your custom 1-sentence positioning wedge headline..."
+              placeholder="Write your custom 1-sentence positioning wedge headline (min 10 chars)..."
               required
             />
           )}
@@ -351,7 +386,11 @@ export function RedTeamGateStep({
           <div className="field">
             <label htmlFor="decisionRationale">
               Written Decision Rationale (Required)
-              <span className="field-hint">Why does this wedge beat the alternative?</span>
+              <span className="field-hint mono">
+                {decisionRationale.trim().length >= 12
+                  ? '✓ ready'
+                  : `${decisionRationale.trim().length}/12 min chars`}
+              </span>
             </label>
             <textarea
               id="decisionRationale"
@@ -359,13 +398,13 @@ export function RedTeamGateStep({
               rows={3}
               value={decisionRationale}
               onChange={(e) => setDecisionRationale(e.target.value)}
-              placeholder="Explain the judgment call behind your selected wedge (min 12 characters)..."
+              placeholder="Explain the strategic judgment call behind your selected wedge..."
             />
           </div>
           <div className="field">
             <label>
               Post-Red-Team Confidence Calibration
-              <span className="field-hint">Pre-Gate was {preConfidence}/5</span>
+              <span className="field-hint mono">Pre-Gate: {preConfidence}/5</span>
             </label>
             <div className="rating-row">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -378,32 +417,45 @@ export function RedTeamGateStep({
                   {n}
                 </button>
               ))}
-              <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', marginLeft: 6 }}>
+              <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginLeft: 4 }}>
                 {postConfidence}/5 (Shift: {postConfidence - preConfidence >= 0 ? `+${postConfidence - preConfidence}` : postConfidence - preConfidence})
               </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid var(--border)', flexWrap: 'wrap', gap: 12 }}>
-          <span style={{ fontSize: '0.82rem', color: substantiveCount === 0 ? 'var(--crimson)' : 'var(--emerald)' }}>
-            {substantiveCount === 0
-              ? 'Write at least 1 substantive rebuttal (10+ chars) above to unlock final compilation.'
-              : `✓ ${substantiveCount} substantive founder rebuttal(s) recorded.`}
-          </span>
-          <button
-            type="submit"
-            className="btn btn-gate btn-lg"
-            disabled={loading || substantiveCount === 0 || decisionRationale.trim().length < 12}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={18} className="spin" /> Compiling Brief & Mom-Test Script...
-              </>
-            ) : (
-              <>Sign Off Decision & Compile Executive Brief →</>
-            )}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 14,
+            borderTop: '1px solid var(--border)',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
+          <button type="button" className="btn btn-secondary" onClick={onBack} disabled={loading}>
+            <ArrowLeft size={15} /> Back to Checkpoint #1
           </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.8rem', color: substantiveCount === 0 ? 'var(--crimson)' : 'var(--emerald)' }}>
+              {substantiveCount === 0
+                ? 'Write ≥1 substantive rebuttal above to unlock'
+                : `✓ ${substantiveCount} rebuttal(s) recorded`}
+            </span>
+            <button type="submit" className="btn btn-gate btn-lg" disabled={loading || !canSignOff}>
+              {loading ? (
+                <>
+                  <Loader2 size={17} className="spin" /> Compiling Dossier &amp; Mom-Test Script...
+                </>
+              ) : (
+                <>
+                  Sign Off Decision &amp; Compile Dossier <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </form>

@@ -25,7 +25,7 @@ export function TraceDrawer({ open, onClose, traces, telemetry }: TraceDrawerPro
         >
           <div>
             <h3 style={{ margin: 0, fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Activity size={18} color="#4338ca" /> Live Reasoning & Tool Trace
+              <Activity size={17} color="#143a31" /> Live Reasoning &amp; Tool Trace
             </h3>
             <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
               Transparent log of live fetches, DOM pruning, model calls & human gates
@@ -40,8 +40,8 @@ export function TraceDrawer({ open, onClose, traces, telemetry }: TraceDrawerPro
           <div
             style={{
               padding: '12px 20px',
-              background: '#0f172a',
-              color: '#e2e8f0',
+              background: '#181715',
+              color: '#e7e5e4',
               fontSize: '0.78rem',
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',

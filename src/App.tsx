@@ -3,7 +3,6 @@ import {
   Activity,
   AlertCircle,
   Check,
-  Flame,
   Info,
   ShieldCheck,
   X,
@@ -50,6 +49,7 @@ export default function App() {
     ollamaUrl: 'http://127.0.0.1:11434',
   });
 
+  const [lastInput, setLastInput] = useState<FounderInput | null>(null);
   const [session, setSession] = useState<AgentSession | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +74,7 @@ export default function App() {
 
   const handleStartHarvest = async (input: FounderInput) => {
     setError(null);
+    setLastInput(input);
     setLoading(true);
     try {
       const nextSession = await startHarvest(input, providerConfig);
@@ -116,6 +117,13 @@ export default function App() {
     }
   };
 
+  const handleBackToCheckpoint1 = () => {
+    if (!session) return;
+    setError(null);
+    setSession({ ...session, stage: 'CHECKPOINT_1' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleReset = () => {
     setSession(null);
     setError(null);
@@ -123,10 +131,10 @@ export default function App() {
   };
 
   const steps = [
-    { key: 'SETUP', num: 1, title: 'Thesis & Competitors', sub: 'Live URL Harvest', isGate: false },
-    { key: 'CHECKPOINT_1', num: 2, title: 'Human Checkpoint #1', sub: 'Evidence & Trade-offs', isGate: true },
-    { key: 'CHECKPOINT_2', num: 3, title: 'Human Checkpoint #2', sub: 'Red-Team & Wedge', isGate: true },
-    { key: 'COMPLETE', num: 4, title: 'Executive Brief', sub: 'Audit Trail & Exports', isGate: false },
+    { key: 'SETUP', num: '01', title: 'Thesis & Competitors', sub: 'Live URL Harvest', isGate: false },
+    { key: 'CHECKPOINT_1', num: '02', title: 'Human Checkpoint 1', sub: 'Evidence & Trade-offs', isGate: true },
+    { key: 'CHECKPOINT_2', num: '03', title: 'Human Checkpoint 2', sub: 'Red-Team & Wedge', isGate: true },
+    { key: 'COMPLETE', num: '04', title: 'Executive Dossier', sub: 'Audit Trail & Exports', isGate: false },
   ] as const;
 
   const activeIdx = steps.findIndex((s) => s.key === currentStage);
@@ -137,38 +145,36 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-lockup" onClick={handleReset} title="Return to setup">
-            <div className="brand-icon">
-              <Flame size={20} />
-            </div>
+            <div className="brand-mark" aria-hidden="true">C</div>
             <div>
               <div className="brand-title">
-                Crucible <span className="pill pill-emerald" style={{ fontSize: '0.68rem', padding: '2px 8px' }}>HETIC 2026</span>
+                Crucible <span className="brand-edition">HETIC 2026</span>
               </div>
-              <div className="brand-sub">Human-Gated Competitive Diligence & Positioning Agent</div>
+              <div className="brand-sub">Human-Gated Competitive Diligence &amp; Positioning Dossier</div>
             </div>
           </div>
 
           <div className="topbar-actions">
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTraceOpen(true)}>
-              <Activity size={15} /> Reasoning Trace
+              <Activity size={14} /> Reasoning Trace
               {session && (
-                <span className="pill pill-brand" style={{ padding: '1px 7px', fontSize: '0.7rem' }}>
-                  {session.traces.length}
+                <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--brand)', fontWeight: 700 }}>
+                  ({session.traces.length})
                 </span>
               )}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setGovOpen(true)}>
-              <Info size={15} /> AI Disclosure & Ethics
+              <Info size={14} /> AI Disclosure &amp; Ethics
             </button>
           </div>
         </div>
 
-        {/* Live Telemetry & Equal Access Bar */}
+        {/* Architectural Telemetry Ledger Strip */}
         <div className="telemetry-strip">
           <div className="telemetry-inner">
             <div className="telemetry-metrics">
               <span className="telemetry-item">
-                <ShieldCheck size={14} color="#34d399" />
+                <ShieldCheck size={13} color="#6ee7b7" />
                 <span className="telemetry-label">Equal Access Runtime:</span>
                 <span className="telemetry-val mono">
                   {session?.telemetry.provider || providerConfig.provider} (€0.00)
@@ -193,8 +199,8 @@ export default function App() {
                 <span className="telemetry-val mono">{session?.telemetry.cacheHits ?? 0}</span>
               </span>
             </div>
-            <div style={{ color: '#94a3b8', fontSize: '0.74rem' }}>
-              Agent accelerates research · <strong style={{ color: '#fcd34d' }}>Founder owns every decision</strong>
+            <div style={{ color: '#a8a29e', fontSize: '0.73rem' }}>
+              Agent accelerates diligence · <strong style={{ color: '#f3d19c' }}>Founder owns every decision</strong>
             </div>
           </div>
         </div>
@@ -202,7 +208,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="main-container">
-        {/* 4-Stage Horizontal Stepper */}
+        {/* Horizontal Editorial Rail Stepper */}
         <nav className="stepper" aria-label="Workflow Progress">
           {steps.map((step, idx) => {
             const isDone = idx < activeIdx;
@@ -212,7 +218,7 @@ export default function App() {
                 key={step.key}
                 className={`step-card ${isActive ? 'active' : ''} ${isDone ? 'done' : ''} ${step.isGate ? 'gate-step' : ''}`}
               >
-                <div className="step-num">{isDone ? <Check size={14} /> : step.num}</div>
+                <div className="step-num">{isDone ? <Check size={13} /> : step.num}</div>
                 <div>
                   <div className="step-title">{step.title}</div>
                   <div className="step-sub">{step.sub}</div>
@@ -226,7 +232,7 @@ export default function App() {
         {error && (
           <div className="error-banner" role="alert">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <AlertCircle size={18} /> {error}
+              <AlertCircle size={17} /> {error}
             </span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>
               <X size={15} />
@@ -237,7 +243,8 @@ export default function App() {
         {/* Active Stage View */}
         {currentStage === 'SETUP' && metaLoaded && (
           <SetupStep
-            key={presets[0]?.id || 'default'}
+            key={lastInput ? 'draft' : presets[0]?.id || 'default'}
+            initialDraft={lastInput}
             presets={presets}
             providers={providers}
             envConfigured={envConfigured}
@@ -253,6 +260,7 @@ export default function App() {
             startupName={session.input.startupName}
             evidence={session.evidence}
             scrapedSources={session.scrapedSources}
+            priorDecision={session.checkpoint1}
             onSubmitCheckpoint1={handleCheckpoint1}
             onBack={handleReset}
             loading={loading}
@@ -265,6 +273,7 @@ export default function App() {
             preConfidence={session.checkpoint1.preConfidence}
             redTeam={session.redTeam}
             onSubmitCheckpoint2={handleCheckpoint2}
+            onBack={handleBackToCheckpoint1}
             loading={loading}
           />
         )}
